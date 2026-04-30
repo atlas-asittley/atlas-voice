@@ -1,73 +1,73 @@
 # Atlas Voice
 
-Planning repo for a higher-quality local voice conversation interface for Atlas.
+Local-first, high-quality voice conversation interface for Atlas.
 
 ## Goal
 
-Create a voice experience closer to ChatGPT voice mode:
-- user speaks naturally
-- Atlas responds with high-quality speech
-- minimal robotic TTS feel
-- free/local-first
-- no recurring subscription
+A voice experience where:
+- The user speaks naturally
+- Atlas responds with expressive, non-robotic speech
+- Everything runs locally — no recurring paid TTS service
+- Quality approaches modern voice assistants
 
-## Current Constraints / Preferences
+## Project Status
 
-- Drew wants a **free** solution, not a recurring paid service.
-- Buying/using a one-time product could be acceptable, but ongoing hosted TTS fees are not the goal.
-- The built-in OpenClaw/basic TTS quality is too robotic for a real conversational experience.
-- OpenClaw docs confirm existing voice-related pieces exist, but not yet in the quality/style desired.
+**Current milestone:** [Local TTS Evaluation](docs/milestone-01-local-tts-eval.md)
 
-## What We Verified
+We're evaluating candidate TTS engines before building any application code.
+The repo contains evaluation scaffolding, sample prompts, and setup tooling.
 
-### OpenClaw capabilities
-Atlas checked local OpenClaw docs and confirmed:
-- Discord voice support exists
-- STT/TTS pipeline support exists
-- a realtime `/voiceclaw/realtime` endpoint exists
-- but the documented realtime voice path uses Gemini Live, which may not match the desired stack/preferences
+## Quick Start
 
-### Local voice tools on this machine
-Atlas checked the machine and found:
-- `ffmpeg` and `ffplay` are available
-- `espeak` is available
-- a Coqui/XTTS-related setup exists under `/home/drew`, including:
-  - `/home/drew/.local/bin/tts`
-  - `/home/drew/.local/bin/tts-server`
-  - `/home/drew/.local/share/tts/tts_models--multilingual--multi-dataset--xtts_v2`
-- however, that setup is **not currently usable by atlas** as-is
-- trying to run the `tts` launcher failed with:
-  - `ModuleNotFoundError: No module named 'TTS'`
+```bash
+# 1. Set up a Python venv and install dependencies
+./scripts/setup.sh
 
-## Likely Best Direction
+# 2. Review sample prompts
+cat samples/prompts.txt
 
-Primary candidate:
-- **Coqui XTTS v2** under the `atlas` user, installed cleanly and usable locally
+# 3. Run TTS evaluation (once an engine is installed)
+./scripts/evaluate.sh
+```
 
-Fallback candidate:
-- **Piper** for a lighter/faster local TTS path if XTTS is too heavy or annoying
+## Repository Layout
 
-## Desired Architecture
+```
+atlas-voice/
+├── README.md                 # This file
+├── docs/
+│   ├── architecture.md       # Target architecture and design decisions
+│   └── milestone-01-local-tts-eval.md  # Current milestone plan
+├── scripts/
+│   ├── setup.sh              # Environment bootstrap
+│   ├── evaluate.sh           # Run TTS evaluation across sample prompts
+│   └── install-engine.sh     # Install a candidate TTS engine
+├── samples/
+│   └── prompts.txt           # Standard evaluation phrases
+├── outputs/                  # Generated audio files (git-ignored)
+└── Makefile                  # Convenience commands
+```
 
-Potential voice stack:
-1. microphone input
-2. speech-to-text
-3. Atlas/OpenClaw as the brain
-4. high-quality local TTS
-5. speaker playback
-6. later: interruption support / near-realtime flow / simple UI
+## Candidate TTS Engines
 
-## Recommended Next Steps
+| Engine | Type | Why consider it |
+|--------|------|----------------|
+| **Coqui XTTS v2** | Neural, multi-speaker, voice-cloning capable | Best open-source quality for expressive speech. Already partially present on this machine under drew's user. |
+| **Piper** | Fast neural TTS (VITS-based) | Lightweight, very fast inference, good quality for a local fallback. Easy to install. |
 
-1. Inspect the old audiobook app and its environment more carefully
-2. Rebuild or install a clean TTS environment for `atlas`
-3. Test XTTS v2 quality and latency locally
-4. Compare against Piper as a practical fallback
-5. Decide whether to build:
-   - a small local desktop app, or
-   - a thin local voice client around OpenClaw
-6. Only after that, wire full voice conversation flow end-to-end
+See [architecture.md](docs/architecture.md) for the full voice stack design.
 
-## Notes
+## System Prerequisites
 
-This repo is intentionally just a planning stub for now.
+Verified available on this machine:
+- Python 3.10
+- ffmpeg / ffplay
+- espeak
+- x86_64 Linux
+
+## Design Principles
+
+- **Local-first**: No cloud TTS APIs. No recurring fees.
+- **Evaluate before building**: Prove TTS quality before wiring up a full app.
+- **Clean installs**: Atlas user gets its own venv — don't depend on drew's environment.
+- **Docs over cleverness**: Make it easy to pick up tomorrow without re-discovering context.
